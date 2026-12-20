@@ -2,10 +2,10 @@
 
 A dedicated compatibility mod providing traction-loss erosion between
 [Dynamic Immersive Vehicles](https://github.com/brooswit-minecraft/dynamic-immersive-vehicles)
-and [Layered Slopes](https://github.com/brooswit-minecraft/layered-slopes) (via
+and [Layered Blocks](https://github.com/brooswit-minecraft/layered-blocks) (formerly Layered Slopes) (via
 [Layered Slope Grading](https://github.com/brooswit-minecraft/layered-slope-grading)'s
 `Smoothing` service). Erosion policy, tuning, RNG/dedup, and all integration/compat adapters are
-owned entirely by this mod: neither DIV nor Layered Slopes gains a dependency on the other, and
+owned entirely by this mod: neither DIV nor Layered Blocks gains a dependency on the other, and
 neither depends on Dynamic Terrain or Dynamic Vehicles.
 
 Tracked as [MINECRAFT-510](https://wroosbit.atlassian.net/browse/MINECRAFT-510). The accepted
@@ -53,7 +53,7 @@ This is a bounded, multi-slice implementation. Current slice:
       `ServerLevel`/`BlockPos`. The current design instead makes two real checks mandatory,
       unconditional steps inside `ErosionAttempt` itself:
       - `ClaimProtection`: the same real, already-accepted pattern
-        [`layered-slopes-flowing-fluids`' `Protection.mayErode`](https://github.com/brooswit-minecraft/layered-slopes-flowing-fluids/blob/main/src/main/java/io/github/brooswitminecraft/layeredslopesflowingfluids/Protection.java)
+        [Layered Blocks Flowing Fluids Immersion's `Protection.mayErode`](https://github.com/brooswit-minecraft/layered-blocks-flowing-fluids-immersion/blob/main/src/main/java/io/github/brooswitminecraft/layeredslopesflowingfluids/Protection.java)
         uses: post a real `BlockEvent.BreakEvent` through a fake player and honor cancellation,
         applied at both source and destination -- plus the server's own applicable built-in
         constraints a `BreakEvent` check alone does not establish: the world border
