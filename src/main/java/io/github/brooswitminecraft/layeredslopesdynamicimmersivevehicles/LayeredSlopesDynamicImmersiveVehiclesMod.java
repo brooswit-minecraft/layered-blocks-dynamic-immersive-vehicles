@@ -24,9 +24,9 @@ import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.common.NeoForge;
 
 /**
- * Entry point for the dedicated Layered Slopes / Dynamic Immersive Vehicles (DIV) traction-loss
+ * Entry point for the dedicated Layered Blocks / Dynamic Immersive Vehicles (DIV) traction-loss
  * erosion compatibility mod (MINECRAFT-510). Owns erosion policy, configuration, tuning,
- * RNG/dedup, and all integration/compat adapters; neither DIV nor Layered Slopes gains a
+ * RNG/dedup, and all integration/compat adapters; neither DIV nor Layered Blocks gains a
  * dependency on the other, and this mod has no dependency on Dynamic Terrain or Dynamic
  * Vehicles.
  *
@@ -86,7 +86,7 @@ public class LayeredSlopesDynamicImmersiveVehiclesMod {
                         + "DIV, remains a genuinely optional install): " + e);
             }
         }
-        LOGGER.info("Layered Slopes Dynamic Immersive Vehicles loaded (wheel-contact integrations registered: "
+        LOGGER.info("Layered Blocks Dynamic Immersive Vehicles loaded (wheel-contact integrations registered: "
                 + registeredWheelContactIntegrations + ")");
     }
 }

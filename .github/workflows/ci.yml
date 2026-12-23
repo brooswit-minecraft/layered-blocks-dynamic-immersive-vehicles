@@ -115,7 +115,7 @@ jobs:
       - name: Upload mod jar
         uses: actions/upload-artifact@v4
         with:
-          name: layered-slopes-dynamic-immersive-vehicles
+          name: layered-blocks-dynamic-immersive-vehicles
           path: build/libs/*.jar
           if-no-files-found: error
 
@@ -144,7 +144,7 @@ jobs:
       - name: Download the exact jar the build job produced (never an independent rebuild)
         uses: actions/download-artifact@v4
         with:
-          name: layered-slopes-dynamic-immersive-vehicles
+          name: layered-blocks-dynamic-immersive-vehicles
           path: downloaded-jar
 
       - name: Verify the downloaded jar's sha256 matches the build job's own record
@@ -308,7 +308,7 @@ jobs:
       - name: Download the exact jar the build job produced (never an independent rebuild)
         uses: actions/download-artifact@v4
         with:
-          name: layered-slopes-dynamic-immersive-vehicles
+          name: layered-blocks-dynamic-immersive-vehicles
           path: downloaded-jar
 
       - name: Verify the downloaded jar's sha256 matches the build job's own record

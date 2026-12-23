@@ -1,4 +1,4 @@
-# Layered Slopes Dynamic Immersive Vehicles
+# Layered Blocks Dynamic Immersive Vehicles
 
 A dedicated compatibility mod providing traction-loss erosion between
 [Dynamic Immersive Vehicles](https://github.com/brooswit-minecraft/dynamic-immersive-vehicles)
@@ -40,7 +40,7 @@ This is a bounded, multi-slice implementation. Current slice:
       MINECRAFT-555 contract defaults and acceptance-matrix boundary cases. No Minecraft/NeoForge
       dependency, no RNG draw, no world mutation — pure functions and unit tests only.
 - [x] NeoForge mod scaffold: main mod class, `neoforge.mods.toml`, pinned (sha512-verified)
-      download-and-verify dependencies on `layered-slopes` (v0.2.0) and `layered-slope-grading`
+      download-and-verify dependencies on `layered-blocks` (v0.2.0) and `layered-block-vanilla-immersion`
       (v0.2.0 -- bumped from an initially-pinned v0.1.0 that predated `SmoothingAuthorizationEvent`
       entirely, caught by review 54899/54901 via direct `unzip -l` inspection of the actual
       release jar, not just its source tag). `StandaloneBootGameTests` confirms a real boot via
@@ -53,9 +53,9 @@ This is a bounded, multi-slice implementation. Current slice:
       everyone). Also, DIV PR #39 (MINECRAFT-545, hitch support) is an active, in-flight PR
       currently touching `PhysicsBridge.java`; this mod will not edit that file until #39 lands
       or is explicitly sequenced/rebased against.
-- [x] layered-slope-grading-side generic safe-mutation/protection seam: `SmoothingAuthorizationEvent`,
+- [x] Vanilla-Immersion-side generic safe-mutation/protection seam: `SmoothingAuthorizationEvent`,
       a cancellable NeoForge event fired before `Smoothing.smooth()` mutates the world, merged in
-      [layered-slope-grading PR #2](https://github.com/brooswit-minecraft/layered-block-vanilla-immersion/pull/2)
+      [Vanilla Immersion PR #2](https://github.com/brooswit-minecraft/layered-block-vanilla-immersion/pull/2)
       (released starting with that mod's v0.2.0, which this mod is pinned to). Not consumed by
       this mod's own protection design below -- see why there.
 - [x] `ErosionDedup`: at most one roll-and-mutation attempt per dimension/block/tick, including a
@@ -156,9 +156,9 @@ This is a bounded, multi-slice implementation. Current slice:
       an opt-in `dependency-failure-acceptance.yml` workflow proves NeoForge's own
       mandatory-dependency check actually refuses to boot, with a message attributing THIS
       mod's own `neoforge.mods.toml` requirement (not merely some other mod's unrelated
-      requirement on the same dependency -- `layered-slope-grading` itself also requires
-      `layered-slopes`, so a generic match on either name alone would not prove this), when
-      `layered-slopes` or `layered-slope-grading` is absent at runtime -- not merely that some
+      requirement on the same dependency -- `layered-block-vanilla-immersion` itself also requires
+      `layered-blocks`, so a generic match on either name alone would not prove this), when
+      `layered-blocks` or `layered-block-vanilla-immersion` is absent at runtime -- not merely that some
       process exits nonzero (an earlier version of this check branched on Gradle's own process
       exit code, which stays 0/`BUILD SUCCESSFUL` even when the dedicated server itself fails
       to boot -- fixed to assert on the real log content instead). `build.gradle`'s
@@ -170,8 +170,8 @@ This is a bounded, multi-slice implementation. Current slice:
 - [x] Dependency-failure acceptance, incompatible-version case (direction, comment 54997): a
       companion opt-in `incompatible-version-acceptance.yml` workflow proves NeoForge's own
       `versionRange` check actually refuses to boot, with a message attributing THIS mod's own
-      requirement and naming the real installed (too old) version, when `layered-slopes` or
-      `layered-slope-grading` IS present but below the declared `[0.2.0,)` floor -- the
+      requirement and naming the real installed (too old) version, when `layered-blocks` or
+      `layered-block-vanilla-immersion` IS present but below the declared `[0.2.0,)` floor -- the
       companion case to the missing-dependency acceptance above, which only covers fully absent.
       `build.gradle`'s `-PincompatibleVersionDependency=<modid>` flag swaps only that jar's
       `runtimeOnly` entry for a real, pinned, sha512-verified v0.1.0 release of the same mod
@@ -186,9 +186,9 @@ This is a bounded, multi-slice implementation. Current slice:
       distributable jar, a real NeoForge-installer-produced dedicated-server distribution is
       installed (the same kind an operator would actually run), and the real jars are dropped
       into its `mods/` folder. `replacement-stack-smoke` boots this mod's packaged jar together
-      with the pinned `layered-slopes`/`layered-slope-grading` release jars, requiring the real
+      with the pinned `layered-blocks`/`layered-block-vanilla-immersion` release jars, requiring the real
       `Done (` startup line and all 3 expected mod ids in the real `Mod List`.
-      `base-mods-isolation-smoke` boots `layered-slopes`/`layered-slope-grading` ALONE, this
+      `base-mods-isolation-smoke` boots `layered-blocks`/`layered-block-vanilla-immersion` ALONE, this
       mod's jar deliberately absent, proving neither depends on this compat mod and both boot
       standalone with no mutual linkage. Both jobs shut the server down via a REAL stdin `stop`
       command (not a bare signal), asserting both a bounded clean exit and the real
@@ -203,19 +203,19 @@ This is a bounded, multi-slice implementation. Current slice:
       `div-paired-runtime.yml`'s existing immutable-pinned-commit-SHA DIV source build (no stable,
       pinnable DIV release is required for this). `div-alone-isolation-smoke` builds DIV fresh
       from that pinned SHA, resolves DIV's own real required runtime dependencies (mts, Sable,
-      Sable Companion) via the `-PpairedRuntime=true` `copyPairedRuntimeJars` task, and boots a
-      real NeoForge dedicated server with ONLY DIV + those deps -- this compat mod and
-      layered-slopes/layered-slope-grading deliberately absent -- proving DIV boots standalone
-      with no dependency on either. `full-replacement-stack-smoke` additionally builds this mod's
-      own real packaged jar and the pinned layered-slopes/layered-slope-grading release jars, and
-      boots the real, complete 7-modid replacement stack (DIV + its deps + layered-slopes +
-      layered-slope-grading + this compat mod) together, requiring the real `Done (` line, all 7
+      Sable Companion, and -- since DIV #66 -- Layered Block Generation, the Layered Block Slopes
+      add-on and Layered Blocks) via the `-PpairedRuntime=true` `copyPairedRuntimeJars` task, and
+      boots a real NeoForge dedicated server with ONLY DIV + that required stack -- this compat mod
+      and layered-block-vanilla-immersion deliberately absent -- proving DIV boots without either. `full-replacement-stack-smoke` additionally builds this mod's
+      own real packaged jar and the pinned layered-blocks/layered-block-vanilla-immersion release jars, and
+      boots the real, complete 9-modid replacement stack (DIV + its deps + layered-blocks +
+      layered-block-vanilla-immersion + this compat mod) together, requiring the real `Done (` line, all 9
       expected mod ids, the absence of any real `ModLoadingException`/`FAILED TO START` failure
       marker, a real graceful shutdown (all three
       vanilla/NeoForge shutdown markers independently), and the real generated
       `layeredslopesdynamicimmersivevehicles-server.toml` genuinely defaulting `erosionEnabled` to
-      `false`. Records an immutable manifest naming the DIV commit SHA, the existing layered-slopes/
-      layered-slope-grading version+sha512 pins, and a deterministic filename:sha256 mapping for
+      `false`. Records an immutable manifest naming the DIV commit SHA, the existing layered-blocks/
+      layered-block-vanilla-immersion version+sha512 pins, and a deterministic filename:sha256 mapping for
       every single jar actually placed in `server/mods/` and booted -- DIV's own jar, this mod's
       own packaged jar, all three paired-runtime deps, and both base mods -- not merely the DIV
       and compat jars alone. Neither job runs any GameTest; success is the
@@ -316,7 +316,7 @@ disable DT's `vehicleErosion` to avoid double effects.
 ./gradlew build
 ```
 
-Downloads and sha512-verifies real `layered-slopes`/`layered-slope-grading` release jars on
+Downloads and sha512-verifies real `layered-blocks`/`layered-block-vanilla-immersion` release jars on
 first run. The pure `erosion` package's own tests (`./gradlew test`) need neither of those --
 they are plain JUnit 5 tests with no Minecraft/NeoForge dependency.
 
@@ -324,7 +324,7 @@ they are plain JUnit 5 tests with no Minecraft/NeoForge dependency.
 ./gradlew runGameTestServer
 ```
 
-Boots a real dedicated server with this mod, `layered-slopes`, and `layered-slope-grading`
+Boots a real dedicated server with this mod, `layered-blocks`, and `layered-block-vanilla-immersion`
 installed and runs the 21 GameTests (boot-only, plus `ErosionAttemptGameTests`' 18 real-world
 orchestration cases, plus `ErosionModConfigGameTests`' 2 real default-OFF-switch cases). Wired
 into CI via `scripts/check_gametest_count.py`, which fails closed if

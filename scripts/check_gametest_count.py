@@ -8,7 +8,7 @@ server must not have failed to start, there must be no reported
 required-test failures, and the completed/passed counts must both exactly
 equal the number of acceptance tests this mod declares (MINECRAFT-510).
 
-Adapted from layered-slopes' own guard (MINECRAFT-499), which confirmed this
+Adapted from layered-blocks' own guard (MINECRAFT-499), which confirmed this
 log format against a real CI run: passing tests are only ever counted, never
 individually named, so only the completion/pass summary counts -- not a
 per-test-name substring check -- can work here.
