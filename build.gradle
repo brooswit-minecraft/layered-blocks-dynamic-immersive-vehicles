@@ -54,7 +54,8 @@ def localLayeredSlopesJar = findProperty("layeredslopesLocalJar")
 def layeredSlopesJar = localLayeredSlopesJar
         ? layout.projectDirectory.file(localLayeredSlopesJar as String)
         : layout.buildDirectory.file("layeredslopes/layeredslopes-${project.layeredslopes_version}.jar")
-def effectiveLayeredSlopesVersion = localLayeredSlopesJar ? "0.0.0" : project.layeredslopes_version
+// The floor written into neoforge.mods.toml is layeredslopes_min_version, not the pin itself.
+def effectiveLayeredSlopesVersion = localLayeredSlopesJar ? "0.0.0" : project.layeredslopes_min_version
 def pinnedLayeredSlopesVersion = project.layeredslopes_version
 def pinnedLayeredSlopesSha512 = project.layeredslopes_sha512
 tasks.register("downloadLayeredSlopes") {
@@ -197,6 +198,36 @@ if (incompatibleVersionDependency == "layeredslopegrading") {
 def localDivJar = findProperty("divLocalJar")
 def divJar = localDivJar ? layout.projectDirectory.file(localDivJar as String) : null
 
+// DIV's required runtime mods since DIV PR #66 (0181beb): Layered Block Generation (smoothslopes)
+// and the Layered Block Slopes add-on (layeredblockslopes). GitHub release assets, pinned in
+// gradle.properties and verified by sha512, the same pattern as downloadLayeredSlopes. Only used
+// where a DIV jar is on the runtime classpath or copied next to one; this mod never compiles
+// against either.
+def divRequiredRuntimeMods = [
+        [task: 'downloadLayeredBlockGeneration', name: 'Layered Block Generation', repo: 'layered-block-generation',
+         modId: 'smoothslopes', version: project.layeredblockgeneration_version, sha512: project.layeredblockgeneration_sha512],
+        [task: 'downloadLayeredBlockSlopes', name: 'Layered Block Slopes', repo: 'layered-block-slopes',
+         modId: 'layeredblockslopes', version: project.layeredblockslopes_version, sha512: project.layeredblockslopes_sha512],
+]
+def divRequiredRuntimeJar = { mod -> layout.buildDirectory.file("divrequired/${mod.modId}-${mod.version}.jar") }
+divRequiredRuntimeMods.each { mod ->
+    tasks.register(mod.task) {
+        def jar = divRequiredRuntimeJar(mod)
+        outputs.file(jar)
+        doLast {
+            def target = jar.get().asFile
+            target.parentFile.mkdirs()
+            def url = "https://github.com/brooswit-minecraft/${mod.repo}/releases/download/v${mod.version}/${mod.modId}-${mod.version}.jar"
+            new URL(url).withInputStream { input -> target.withOutputStream { it << input } }
+            def actual = java.security.MessageDigest.getInstance("SHA-512").digest(target.bytes).encodeHex().toString()
+            if (actual != mod.sha512) {
+                target.delete()
+                throw new GradleException("${mod.name} ${mod.version} sha512 mismatch: ${actual}")
+            }
+        }
+    }
+}
+
 // MINECRAFT-510 (direction comment 55238/M55554611): the real DIV wheel-contact consumer lives
 // in src/divIntegration, the SAME "only added to the compiled sourceSet under this opt-in flag"
 // shape dtPairedRuntime below already uses for DynamicTerrainPairedGameTests -- compiled in
@@ -208,7 +239,8 @@ if (divJar != null) {
 }
 
 // `-PpairedRuntime=true` additionally pulls in DIV's own required runtime dependencies (mts,
-// Sable, Sable Companion) at the EXACT coordinates DIV's own build.gradle pins, so a real
+// Sable, Sable Companion) at the EXACT coordinates DIV's own build.gradle pins, plus Layered Block
+// Generation, the Layered Block Slopes add-on and Layered Blocks from their pinned releases, so a real
 // dedicated-server boot has every mod DIV's neoforge.mods.toml actually requires, not just DIV
 // itself. Off by default: these two extra Maven hosts and their coordinates are irrelevant to
 // every ordinary build and must never affect one.
@@ -260,6 +292,12 @@ if (pairedRuntime) {
                     println "${key}:${art.moduleVersion.id.version} file=${art.file.name} sha256=${hash}"
                 }
             }
+            def pinned = divRequiredRuntimeMods.collect { divRequiredRuntimeJar(it).get().asFile } +
+                    [layeredSlopesJar.get().asFile]
+            pinned.findAll { it.exists() }.each { f ->
+                digest.reset()
+                println "pinned-release file=${f.name} sha256=${digest.digest(f.bytes).encodeHex().toString()}"
+            }
         }
     }
 
@@ -278,6 +316,11 @@ if (pairedRuntime) {
         from(configurations.runtimeClasspath.resolvedConfiguration.resolvedArtifacts
                 .findAll { art -> pairedRuntimeWantedCoordinates.contains(pairedRuntimeArtifactKey(art)) }
                 .collect { it.file })
+        // DIV's pinned-release required mods (DIV PR #66): Generation, the Slopes add-on, and
+        // Layered Blocks, which both of those require.
+        divRequiredRuntimeMods.each { mod -> from(divRequiredRuntimeJar(mod)); dependsOn(tasks.named(mod.task)) }
+        from(layeredSlopesJar)
+        if (!localLayeredSlopesJar) { dependsOn(tasks.named("downloadLayeredSlopes")) }
         into layout.buildDirectory.dir("pairedRuntimeJars")
     }
 }
@@ -479,6 +522,10 @@ dependencies {
     if (divJar != null) {
         compileOnly files(divJar)
         runtimeOnly files(divJar)
+        // DIV refuses to load without these since DIV PR #66.
+        divRequiredRuntimeMods.each { mod ->
+            runtimeOnly files(divRequiredRuntimeJar(mod)).builtBy(tasks.named(mod.task))
+        }
     }
     if (pairedRuntime) {
         // Exact coordinates DIV's own build.gradle pins for these three dependencies.

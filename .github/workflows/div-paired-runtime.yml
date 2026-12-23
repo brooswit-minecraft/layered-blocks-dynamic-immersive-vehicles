@@ -20,7 +20,7 @@ on:
         # the generic WheelGroundContactEvent telemetry seam this mod's new divIntegration
         # sourceSet (build.gradle, src/divIntegration/**) now compiles against. Bumped from the
         # prior pin (958e645) specifically so this job exercises the real, merged event class.
-        default: '90893694e79b2fecd959153ff70d627418d2aa1c'
+        default: '0181bebf698709d52947224402dc48694921b362'
   pull_request:
     paths:
       - '.github/workflows/div-paired-runtime.yml'
@@ -49,7 +49,7 @@ jobs:
           repository: brooswit-minecraft/dynamic-immersive-vehicles
           # workflow_dispatch lets the caller pick a ref; a plain pull_request run (this
           # workflow file's own validation path) always uses the known-good default commit.
-          ref: ${{ github.event_name == 'workflow_dispatch' && inputs.divRef || '90893694e79b2fecd959153ff70d627418d2aa1c' }}
+          ref: ${{ github.event_name == 'workflow_dispatch' && inputs.divRef || '0181bebf698709d52947224402dc48694921b362' }}
           path: div
 
       - name: Record the actual DIV commit checked out
@@ -175,6 +175,8 @@ jobs:
             echo "div_jar=dynamic-immersive-vehicles-0.1.0-SNAPSHOT.jar"
             echo "div_jar_sha256=${{ steps.divjar.outputs.sha256 }}"
             echo "layeredslopes_version=$(grep '^layeredslopes_version=' gradle.properties | cut -d= -f2)"
+            echo "layeredblockgeneration_version=$(grep '^layeredblockgeneration_version=' gradle.properties | cut -d= -f2)"
+            echo "layeredblockslopes_version=$(grep '^layeredblockslopes_version=' gradle.properties | cut -d= -f2)"
             echo "layeredslopes_sha512=$(grep '^layeredslopes_sha512=' gradle.properties | cut -d= -f2)"
             echo "layeredslopegrading_version=$(grep '^layeredslopegrading_version=' gradle.properties | cut -d= -f2)"
             echo "layeredslopegrading_sha512=$(grep '^layeredslopegrading_sha512=' gradle.properties | cut -d= -f2)"
