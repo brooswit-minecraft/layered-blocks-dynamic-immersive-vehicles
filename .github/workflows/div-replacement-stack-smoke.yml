@@ -118,7 +118,7 @@ jobs:
           echo "eula=true" > eula.txt
           mkdir mods
 
-      - name: Drop ONLY DIV and its own required deps into mods/ -- no compat mod, no Layered Blocks at all
+      - name: Drop ONLY DIV and its full required stack (incl. Layered Blocks, Generation, Slopes add-on) into mods/ -- no compat mod, no Vanilla Immersion
         run: |
           cp "${{ steps.divjar.outputs.path }}" server/mods/
           cp compat/build/pairedRuntimeJars/*.jar server/mods/
@@ -156,7 +156,7 @@ jobs:
           echo "graceful=${graceful}" > shutdown-status.txt
           cat boot.log
 
-      - name: Verify DIV boots standalone with no dependency on this compat mod or Layered Blocks
+      - name: Verify DIV and its required stack boot without this compat mod or Vanilla Immersion
         working-directory: server
         run: |
           if ! grep -q 'Done (' boot.log; then
@@ -185,7 +185,7 @@ jobs:
               exit 1
             fi
           done
-          echo "confirmed: DIV and its own required deps boot successfully standalone, with no dependency on this compat mod or Layered Blocks, and shut down gracefully"
+          echo "confirmed: DIV and its own required deps boot successfully standalone, without this compat mod or Vanilla Immersion, and shut down gracefully"
 
       - uses: actions/upload-artifact@v4
         if: always()

@@ -203,13 +203,13 @@ This is a bounded, multi-slice implementation. Current slice:
       `div-paired-runtime.yml`'s existing immutable-pinned-commit-SHA DIV source build (no stable,
       pinnable DIV release is required for this). `div-alone-isolation-smoke` builds DIV fresh
       from that pinned SHA, resolves DIV's own real required runtime dependencies (mts, Sable,
-      Sable Companion) via the `-PpairedRuntime=true` `copyPairedRuntimeJars` task, and boots a
-      real NeoForge dedicated server with ONLY DIV + those deps -- this compat mod and
-      layered-blocks/layered-block-vanilla-immersion deliberately absent -- proving DIV boots standalone
-      with no dependency on either. `full-replacement-stack-smoke` additionally builds this mod's
+      Sable Companion, and -- since DIV #66 -- Layered Block Generation, the Layered Block Slopes
+      add-on and Layered Blocks) via the `-PpairedRuntime=true` `copyPairedRuntimeJars` task, and
+      boots a real NeoForge dedicated server with ONLY DIV + that required stack -- this compat mod
+      and layered-block-vanilla-immersion deliberately absent -- proving DIV boots without either. `full-replacement-stack-smoke` additionally builds this mod's
       own real packaged jar and the pinned layered-blocks/layered-block-vanilla-immersion release jars, and
-      boots the real, complete 7-modid replacement stack (DIV + its deps + layered-blocks +
-      layered-block-vanilla-immersion + this compat mod) together, requiring the real `Done (` line, all 7
+      boots the real, complete 9-modid replacement stack (DIV + its deps + layered-blocks +
+      layered-block-vanilla-immersion + this compat mod) together, requiring the real `Done (` line, all 9
       expected mod ids, the absence of any real `ModLoadingException`/`FAILED TO START` failure
       marker, a real graceful shutdown (all three
       vanilla/NeoForge shutdown markers independently), and the real generated
