@@ -253,7 +253,7 @@ public final class DivDrivenWheelAcceptanceGameTests {
     }
 
     /** Seals each destination pocket; must have no layered form (see {@link #buildSourceGrid}). */
-    static final net.minecraft.world.level.block.Block POCKET_SEAL = net.minecraft.world.level.block.Blocks.OBSIDIAN;
+    static final net.minecraft.world.level.block.Block POCKET_SEAL = net.minecraft.world.level.block.Blocks.BEDROCK;
 
     private static List<BlockPos> buildSourceGrid(GameTestHelper helper) {
         // Review finding, Jira comment 55314: ErosionAttemptGameTests#placeSourceWithOneValidEastNeighbor
@@ -265,14 +265,19 @@ public final class DivDrivenWheelAcceptanceGameTests {
         // so a real transfer can only ever move between these exact two positions, never spill
         // beyond what {@link #isConservedNonzeroTransferPair} can actually see.
         //
-        // The seal is OBSIDIAN, not STONE: vanilla stone has a layered form, so with the
+        // The seal is BEDROCK, not STONE: vanilla stone has a layered form, so with the
         // guaranteed-chance override active for every wheel contact, a wheel on a sealing block
         // could erode stone layers INTO the destination pocket before the dirt moved (PR #22
         // paired-runtime job 158640358279: destination ended as layered_stone LAYERS=9, leaving
-        // the source no valid direction). Obsidian has no registered layered form, so it can
-        // never be a smoothing source and only the prepared dirt can reach the pocket.
+        // the source no valid direction). Bedrock has no layered form anywhere in the Layered
+        // Blocks family (obsidian does: layeredslopes:layered_obsidian), so it can never be a
+        // smoothing source and only the prepared dirt can reach the pocket. The guard below
+        // checks both the smoothing lookup and every registered "layered_<seal>" block.
+        String layeredSealPath = "layered_" + net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(POCKET_SEAL).getPath();
         helper.assertTrue(io.github.brooswitminecraft.layeredslopegrading.LayeredMaterials.layeredFor(POCKET_SEAL) == null
-                        && io.github.brooswitminecraft.layeredslopegrading.LayeredMaterials.layeredForSlab(POCKET_SEAL) == null,
+                        && io.github.brooswitminecraft.layeredslopegrading.LayeredMaterials.layeredForSlab(POCKET_SEAL) == null
+                        && net.minecraft.core.registries.BuiltInRegistries.BLOCK.keySet().stream()
+                                .noneMatch(key -> key.getPath().equals(layeredSealPath)),
                 "pocket seal " + POCKET_SEAL + " must have no layered form, or it could erode into the destination pocket");
         List<BlockPos> sourceCells = new ArrayList<>();
         for (int x = 2; x <= 18; x += GRID_STEP) {
