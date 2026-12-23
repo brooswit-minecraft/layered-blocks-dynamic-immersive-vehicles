@@ -2,7 +2,7 @@ name: Pinned-jar smoke acceptance (opt-in)
 
 # Opt-in: never runs on an ordinary push, and only runs on a pull_request when THIS workflow
 # file itself changed, or build.gradle/gradle.properties (the pinned versions/sha512s) change.
-# Direction (comment 54997/55004): "prove base DIV and Layered Slopes boot without compat/no
+# Direction (comment 54997/55004): "prove base DIV and Layered Blocks boot without compat/no
 # mutual linkage, and prove replacement stack boots with packaged compat where applicable, not
 # just source-set dev classpath."
 #
@@ -15,9 +15,9 @@ name: Pinned-jar smoke acceptance (opt-in)
 # would download and run), and boots it with the real packaged jars dropped in `mods/` --
 # proving the whole distributable artifact works end to end, not just the dev harness.
 #
-# `replacement-stack-smoke`: this mod's own packaged jar + the pinned layered-slopes/
-# layered-slope-grading release jars together -- the "replacement stack."
-# `base-mods-isolation-smoke`: layered-slopes + layered-slope-grading ALONE, with this mod's jar
+# `replacement-stack-smoke`: this mod's own packaged jar + the pinned layered-blocks/
+# layered-block-vanilla-immersion release jars together -- the "replacement stack."
+# `base-mods-isolation-smoke`: layered-blocks + layered-block-vanilla-immersion ALONE, with this mod's jar
 # deliberately absent -- proving neither depends on this compat mod and both boot standalone.
 #
 # DIV-present/DIV-absent isolation of this mod's own real packaged jar now live in ci.yml
@@ -238,7 +238,7 @@ jobs:
         working-directory: server
         run: |
           if ! grep -q 'Done (' boot.log; then
-            echo "::error::expected a real 'Done (' startup line -- layered-slopes/layered-slope-grading did not boot standalone successfully"
+            echo "::error::expected a real 'Done (' startup line -- layered-blocks/layered-block-vanilla-immersion did not boot standalone successfully"
             exit 1
           fi
           for modid in '(layeredslopes)' '(layeredslopegrading)'; do
@@ -263,7 +263,7 @@ jobs:
               exit 1
             fi
           done
-          echo "confirmed: layered-slopes and layered-slope-grading boot successfully standalone, with no dependency on this compat mod, and shut down gracefully via a real stdin 'stop' command"
+          echo "confirmed: layered-blocks and layered-block-vanilla-immersion boot successfully standalone, with no dependency on this compat mod, and shut down gracefully via a real stdin 'stop' command"
 
       - uses: actions/upload-artifact@v4
         if: always()

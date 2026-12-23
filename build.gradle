@@ -1,6 +1,6 @@
 // Slice 2 of MINECRAFT-510's bounded implementation sequence (slice 1: pure erosion
 // policy/config module, merged in PR #1). Adds the real NeoForge mod scaffold with pinned
-// dependencies on layered-slopes and layered-slope-grading (both have real, sha512-verified
+// dependencies on layered-blocks and layered-block-vanilla-immersion (both have real, sha512-verified
 // GitHub releases). The pure erosion policy/config module from slice 1 (the `erosion` package)
 // has no Minecraft/NeoForge reference and needs none of this -- its own tests still run under
 // plain `./gradlew test` as before.
@@ -36,19 +36,19 @@ sourceSets.main.resources {
 }
 
 repositories {
-    // layered-slopes/layered-slope-grading are not on a maven repository; fetched from their
+    // layered-blocks/layered-block-vanilla-immersion are not on a maven repository; fetched from their
     // GitHub releases, pinned by version and verified by sha512, the same pattern every sibling
     // compat mod in this org uses for these exact dependencies.
     mavenCentral()
 }
 
-// layered-slopes provides the LayeredBlock/LayerMath classes this mod's erosion code consumes
-// indirectly (through layered-slope-grading's Smoothing service, never directly -- see the
+// layered-blocks provides the LayeredBlock/LayerMath classes this mod's erosion code consumes
+// indirectly (through layered-block-vanilla-immersion's Smoothing service, never directly -- see the
 // layeredslopegrading comment below). Required, not optional: this mod cannot function without
 // the real registered layered blocks, so this goes on compileOnly AND runtimeOnly.
 //
 // `-PlayeredslopesLocalJar=<path>` overrides the release download with a locally built jar, for
-// paired-PR integration validation before a given layered-slopes release exists -- same pattern
+// paired-PR integration validation before a given layered-blocks release exists -- same pattern
 // every sibling repo's build.gradle uses for this dependency.
 def localLayeredSlopesJar = findProperty("layeredslopesLocalJar")
 def layeredSlopesJar = localLayeredSlopesJar
@@ -75,7 +75,7 @@ tasks.register("downloadLayeredSlopes") {
         def actual = digest.digest(target.bytes).encodeHex().toString()
         if (actual != pinnedLayeredSlopesSha512) {
             target.delete()
-            throw new GradleException("layered-slopes ${pinnedLayeredSlopesVersion} sha512 mismatch: ${actual}")
+            throw new GradleException("layered-blocks ${pinnedLayeredSlopesVersion} sha512 mismatch: ${actual}")
         }
     }
 }
@@ -83,9 +83,9 @@ tasks.register("downloadLayeredSlopes") {
 // Layered Block Vanilla Immersion (mod id layeredslopegrading, repo
 // brooswit-minecraft/layered-block-vanilla-immersion, formerly layered-slope-grading) provides
 // the Smoothing/canSmooth service this mod's erosion consumer
-// will call (MINECRAFT-555 prep packet, comment 54607: "DIV depends on layered-slope-grading
-// (Smoothing/LayeredMaterials), not layered-slopes directly, and never calls
-// LayeredBlock/LayerMath itself"). Required, not optional, for the same reason as layered-slopes
+// will call (MINECRAFT-555 prep packet, comment 54607: "DIV depends on layered-block-vanilla-immersion
+// (Smoothing/LayeredMaterials), not layered-blocks directly, and never calls
+// LayeredBlock/LayerMath itself"). Required, not optional, for the same reason as layered-blocks
 // above.
 //
 // `-PlayeredslopeGradingLocalJar=<path>` overrides the release download with a locally built
@@ -163,7 +163,7 @@ if (incompatibleVersionDependency == "layeredslopes") {
             def actual = digest.digest(target.bytes).encodeHex().toString()
             if (actual != incompatibleLayeredSlopesSha512) {
                 target.delete()
-                throw new GradleException("layered-slopes ${incompatibleLayeredSlopesVersion} sha512 mismatch: ${actual}")
+                throw new GradleException("layered-blocks ${incompatibleLayeredSlopesVersion} sha512 mismatch: ${actual}")
             }
         }
     }
@@ -188,7 +188,7 @@ if (incompatibleVersionDependency == "layeredslopegrading") {
 
 // DIV still has no stable release to pin by version/sha512 (see gradle.properties'
 // div_version/div_sha512 comments), so there is no download-and-verify task HERE the way there
-// is for layered-slopes/layered-slope-grading above -- `-PdivLocalJar=<path>` is this build's
+// is for layered-blocks/layered-block-vanilla-immersion above -- `-PdivLocalJar=<path>` is this build's
 // only way to put a DIV jar on the classpath at all. That flag is NOT normally hand-supplied by
 // a contributor, though: ci.yml's own "Build and test" step supplies it automatically, built
 // fresh from gradle.properties' pinned div_pinned_ref (an immutable git commit SHA -- direction,
@@ -347,8 +347,8 @@ if (divPairedRuntime) {
 // DynamicTerrainCaveInRisk's real behavior against an actual pinned legacy-dynamic-terrain
 // release, with its own real caveInsEnabled config toggled on disk, never as part of the
 // default build/test -- this mod has, and must keep, no dependency on Dynamic Terrain.
-// Downloads and sha512-verifies the pinned jar, the same pattern layered-slopes/
-// layered-slope-grading already use, since (unlike DIV) Dynamic Terrain has real, stable,
+// Downloads and sha512-verifies the pinned jar, the same pattern layered-blocks/
+// layered-block-vanilla-immersion already use, since (unlike DIV) Dynamic Terrain has real, stable,
 // sha512-pinnable GitHub Releases.
 def dtPairedRuntime = findProperty("dtPairedRuntime") == "true"
 def pinnedDynamicTerrainVersion = "5.0.1"

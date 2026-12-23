@@ -9,7 +9,7 @@ import net.neoforged.neoforge.event.level.BlockEvent;
 
 /**
  * Best-effort respect for claim/protection mods, via the same real, already-accepted pattern
- * {@code layered-slopes-flowing-fluids}' own {@code Protection.mayErode} uses (review 54904):
+ * {@code layered-blocks-flowing-fluids-immersion}' own {@code Protection.mayErode} uses (review 54904):
  * post a real {@code BlockEvent.BreakEvent} through a fake player and honor cancellation. Erosion
  * is an environmental system, not a player action, so there is no real player break to intercept
  * -- this is the established way this org's own code already gets coverage from protection mods

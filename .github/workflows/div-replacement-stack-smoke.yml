@@ -15,17 +15,17 @@ name: DIV replacement-stack smoke (opt-in)
 # `div-alone-isolation-smoke`: DIV + its own real required runtime dependencies (mts, Sable,
 # Sable Companion, at the exact coordinates DIV's own build.gradle pins, and -- since DIV PR #66,
 # 0181beb -- Layered Block Generation, the Layered Block Slopes add-on and Layered Blocks, which
-# both of those require) ALONE -- this compat mod and layered-slope-grading deliberately absent --
+# both of those require) ALONE -- this compat mod and layered-block-vanilla-immersion deliberately absent --
 # proving DIV boots standalone with no dependency on this compat mod.
 #
-# `full-replacement-stack-smoke`: DIV + its own deps + layered-slopes + layered-slope-grading +
+# `full-replacement-stack-smoke`: DIV + its own deps + layered-blocks + layered-block-vanilla-immersion +
 # this compat mod's own packaged jar, all together -- the real, complete replacement stack.
 # Requires the real `Done (` line, all 9 expected mod ids in the real Mod List, the absence of
 # any real ModLoadingException/FAILED TO START failure marker, a real graceful shutdown (all
 # three vanilla/NeoForge shutdown markers independently, per review 55015's lesson), and the real
 # generated compat-mod config defaulting `erosionEnabled` to `false`.
-# Records a manifest with the DIV commit SHA, the existing sha512-pinned layered-slopes/
-# layered-slope-grading versions, and a deterministic filename:sha256 hash for every single jar
+# Records a manifest with the DIV commit SHA, the existing sha512-pinned layered-blocks/
+# layered-block-vanilla-immersion versions, and a deterministic filename:sha256 hash for every single jar
 # actually placed in server/mods/ and booted (per non-blocking finding MINECRAFT-558/review
 # 55045: not merely the DIV and compat jars alone).
 #
@@ -118,7 +118,7 @@ jobs:
           echo "eula=true" > eula.txt
           mkdir mods
 
-      - name: Drop ONLY DIV and its own required deps into mods/ -- no compat mod, no Layered Slopes at all
+      - name: Drop ONLY DIV and its own required deps into mods/ -- no compat mod, no Layered Blocks at all
         run: |
           cp "${{ steps.divjar.outputs.path }}" server/mods/
           cp compat/build/pairedRuntimeJars/*.jar server/mods/
@@ -156,7 +156,7 @@ jobs:
           echo "graceful=${graceful}" > shutdown-status.txt
           cat boot.log
 
-      - name: Verify DIV boots standalone with no dependency on this compat mod or Layered Slopes
+      - name: Verify DIV boots standalone with no dependency on this compat mod or Layered Blocks
         working-directory: server
         run: |
           if ! grep -q 'Done (' boot.log; then
@@ -185,7 +185,7 @@ jobs:
               exit 1
             fi
           done
-          echo "confirmed: DIV and its own required deps boot successfully standalone, with no dependency on this compat mod or Layered Slopes, and shut down gracefully"
+          echo "confirmed: DIV and its own required deps boot successfully standalone, with no dependency on this compat mod or Layered Blocks, and shut down gracefully"
 
       - uses: actions/upload-artifact@v4
         if: always()
@@ -354,7 +354,7 @@ jobs:
             cat "$config"
             exit 1
           fi
-          echo "confirmed: the full real replacement stack (DIV + its deps + layered-slopes + layered-slope-grading + this compat mod) booted successfully with 0 missing requirements, shut down gracefully, and defaults erosionEnabled to false"
+          echo "confirmed: the full real replacement stack (DIV + its deps + layered-blocks + layered-block-vanilla-immersion + this compat mod) booted successfully with 0 missing requirements, shut down gracefully, and defaults erosionEnabled to false"
 
       - name: Record an immutable artifact-hash manifest
         if: always()
