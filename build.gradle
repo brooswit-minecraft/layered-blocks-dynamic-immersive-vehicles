@@ -80,7 +80,9 @@ tasks.register("downloadLayeredSlopes") {
     }
 }
 
-// layered-slope-grading provides the Smoothing/canSmooth service this mod's erosion consumer
+// Layered Block Vanilla Immersion (mod id layeredslopegrading, repo
+// brooswit-minecraft/layered-block-vanilla-immersion, formerly layered-slope-grading) provides
+// the Smoothing/canSmooth service this mod's erosion consumer
 // will call (MINECRAFT-555 prep packet, comment 54607: "DIV depends on layered-slope-grading
 // (Smoothing/LayeredMaterials), not layered-slopes directly, and never calls
 // LayeredBlock/LayerMath itself"). Required, not optional, for the same reason as layered-slopes
@@ -103,19 +105,19 @@ tasks.register("downloadLayeredSlopeGrading") {
     doLast {
         if (pinnedLayeredSlopeGradingVersion == "UNRELEASED") {
             throw new GradleException("layeredslopegrading_version/layeredslopegrading_sha512 in gradle.properties " +
-                    "are still a placeholder -- fill them in with the real brooswit-minecraft/layered-slope-grading " +
+                    "are still a placeholder -- fill them in with the real brooswit-minecraft/layered-block-vanilla-immersion " +
                     "release before building, or pass -PlayeredslopeGradingLocalJar=<path> for paired-PR " +
                     "integration validation only.")
         }
         def target = layeredSlopeGradingJar.get().asFile
         target.parentFile.mkdirs()
-        def url = "https://github.com/brooswit-minecraft/layered-slope-grading/releases/download/v${pinnedLayeredSlopeGradingVersion}/layeredslopegrading-${pinnedLayeredSlopeGradingVersion}.jar"
+        def url = "https://github.com/brooswit-minecraft/layered-block-vanilla-immersion/releases/download/v${pinnedLayeredSlopeGradingVersion}/layeredslopegrading-${pinnedLayeredSlopeGradingVersion}.jar"
         new URL(url).withInputStream { input -> target.withOutputStream { it << input } }
         def digest = java.security.MessageDigest.getInstance("SHA-512")
         def actual = digest.digest(target.bytes).encodeHex().toString()
         if (actual != pinnedLayeredSlopeGradingSha512) {
             target.delete()
-            throw new GradleException("layered-slope-grading ${pinnedLayeredSlopeGradingVersion} sha512 mismatch: ${actual}")
+            throw new GradleException("layeredslopegrading ${pinnedLayeredSlopeGradingVersion} sha512 mismatch: ${actual}")
         }
     }
 }
@@ -172,13 +174,13 @@ if (incompatibleVersionDependency == "layeredslopegrading") {
         doLast {
             def target = incompatibleLayeredSlopeGradingJar.get().asFile
             target.parentFile.mkdirs()
-            def url = "https://github.com/brooswit-minecraft/layered-slope-grading/releases/download/v${incompatibleLayeredSlopeGradingVersion}/layeredslopegrading-${incompatibleLayeredSlopeGradingVersion}.jar"
+            def url = "https://github.com/brooswit-minecraft/layered-block-vanilla-immersion/releases/download/v${incompatibleLayeredSlopeGradingVersion}/layeredslopegrading-${incompatibleLayeredSlopeGradingVersion}.jar"
             new URL(url).withInputStream { input -> target.withOutputStream { it << input } }
             def digest = java.security.MessageDigest.getInstance("SHA-512")
             def actual = digest.digest(target.bytes).encodeHex().toString()
             if (actual != incompatibleLayeredSlopeGradingSha512) {
                 target.delete()
-                throw new GradleException("layered-slope-grading ${incompatibleLayeredSlopeGradingVersion} sha512 mismatch: ${actual}")
+                throw new GradleException("layeredslopegrading ${incompatibleLayeredSlopeGradingVersion} sha512 mismatch: ${actual}")
             }
         }
     }

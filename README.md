@@ -3,7 +3,7 @@
 A dedicated compatibility mod providing traction-loss erosion between
 [Dynamic Immersive Vehicles](https://github.com/brooswit-minecraft/dynamic-immersive-vehicles)
 and [Layered Blocks](https://github.com/brooswit-minecraft/layered-blocks) (formerly Layered Slopes) (via
-[Layered Slope Grading](https://github.com/brooswit-minecraft/layered-slope-grading)'s
+[Layered Block Vanilla Immersion](https://github.com/brooswit-minecraft/layered-block-vanilla-immersion)'s (formerly Layered Slope Grading)
 `Smoothing` service). Erosion policy, tuning, RNG/dedup, and all integration/compat adapters are
 owned entirely by this mod: neither DIV nor Layered Blocks gains a dependency on the other, and
 neither depends on Dynamic Terrain or Dynamic Vehicles.
@@ -55,7 +55,7 @@ This is a bounded, multi-slice implementation. Current slice:
       or is explicitly sequenced/rebased against.
 - [x] layered-slope-grading-side generic safe-mutation/protection seam: `SmoothingAuthorizationEvent`,
       a cancellable NeoForge event fired before `Smoothing.smooth()` mutates the world, merged in
-      [layered-slope-grading PR #2](https://github.com/brooswit-minecraft/layered-slope-grading/pull/2)
+      [layered-slope-grading PR #2](https://github.com/brooswit-minecraft/layered-block-vanilla-immersion/pull/2)
       (released starting with that mod's v0.2.0, which this mod is pinned to). Not consumed by
       this mod's own protection design below -- see why there.
 - [x] `ErosionDedup`: at most one roll-and-mutation attempt per dimension/block/tick, including a
