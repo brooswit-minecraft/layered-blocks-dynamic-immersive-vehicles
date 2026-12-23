@@ -13,6 +13,23 @@ erosion contract (formula, defaults, bounds, acceptance matrix) was produced as 
 [MINECRAFT-555](https://wroosbit.atlassian.net/browse/MINECRAFT-555) (comments 54607, 54611,
 54614, 54618; approved 54622/54623).
 
+## DIV stack this mod is tested against
+
+DIV stays an optional dependency of this mod. Where CI puts DIV next to this mod, it builds DIV
+from the source commit in `gradle.properties` (`div_pinned_ref`, now 0181beb, DIV main after
+DIV PR #66) and adds every mod that DIV requires from that commit on:
+
+| Mod | Loader ID | Pinned release |
+| --- | --- | --- |
+| Immersive Vehicles, Sable, Sable Companion | `mts`, `sable`, `sablecompanion` | DIV's own Maven coordinates |
+| Layered Block Generation | `smoothslopes` | v0.4.0 (`layeredblockgeneration_*`) |
+| Layered Block Slopes add-on | `layeredblockslopes` | v0.1.0 (`layeredblockslopes_*`) |
+| Layered Blocks | `layeredslopes` | v0.8.0 (`layeredslopes_*`; the add-on needs 0.8.0 or newer) |
+
+Every release is downloaded and checked against its sha512. The Layered Blocks pin moved from
+0.2.0 to 0.8.0 for that stack, but this mod's own required floor in `neoforge.mods.toml` stays
+`[0.2.0,)` (`layeredslopes_min_version`), so running it without DIV asks nothing new of users.
+
 ## Status
 
 This is a bounded, multi-slice implementation. Current slice:

@@ -13,13 +13,14 @@ name: DIV replacement-stack smoke (opt-in)
 # layered-slopes-only stack.
 #
 # `div-alone-isolation-smoke`: DIV + its own real required runtime dependencies (mts, Sable,
-# Sable Companion, at the exact coordinates DIV's own build.gradle pins) ALONE -- this compat
-# mod and layered-slopes/layered-slope-grading deliberately absent -- proving DIV boots
-# standalone with no dependency on this compat mod or Layered Slopes.
+# Sable Companion, at the exact coordinates DIV's own build.gradle pins, and -- since DIV PR #66,
+# 0181beb -- Layered Block Generation, the Layered Block Slopes add-on and Layered Blocks, which
+# both of those require) ALONE -- this compat mod and layered-slope-grading deliberately absent --
+# proving DIV boots standalone with no dependency on this compat mod.
 #
 # `full-replacement-stack-smoke`: DIV + its own deps + layered-slopes + layered-slope-grading +
 # this compat mod's own packaged jar, all together -- the real, complete replacement stack.
-# Requires the real `Done (` line, all 7 expected mod ids in the real Mod List, the absence of
+# Requires the real `Done (` line, all 9 expected mod ids in the real Mod List, the absence of
 # any real ModLoadingException/FAILED TO START failure marker, a real graceful shutdown (all
 # three vanilla/NeoForge shutdown markers independently, per review 55015's lesson), and the real
 # generated compat-mod config defaulting `erosionEnabled` to `false`.
@@ -36,7 +37,7 @@ on:
       divRef:
         description: 'DIV commit/branch/tag to build against'
         required: true
-        default: '958e64551991b7d5c44520bf60d18034ebfa0df6'
+        default: '0181bebf698709d52947224402dc48694921b362'
   pull_request:
     paths:
       - '.github/workflows/div-replacement-stack-smoke.yml'
@@ -63,7 +64,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: brooswit-minecraft/dynamic-immersive-vehicles
-          ref: ${{ github.event_name == 'workflow_dispatch' && inputs.divRef || '958e64551991b7d5c44520bf60d18034ebfa0df6' }}
+          ref: ${{ github.event_name == 'workflow_dispatch' && inputs.divRef || '0181bebf698709d52947224402dc48694921b362' }}
           path: div
 
       - name: Record the actual DIV commit checked out
@@ -162,13 +163,13 @@ jobs:
             echo "::error::expected a real 'Done (' startup line -- DIV did not boot standalone successfully"
             exit 1
           fi
-          for modid in '(dynamicimmersivevehicles)' '(mts)' '(sable)' '(sablecompanion)'; do
+          for modid in '(dynamicimmersivevehicles)' '(mts)' '(sable)' '(sablecompanion)' '(smoothslopes)' '(layeredblockslopes)' '(layeredslopes)'; do
             if ! grep -qF "$modid" boot.log; then
               echo "::error::expected '$modid' in the real Mod List, not found"
               exit 1
             fi
           done
-          for modid in '(layeredslopes)' '(layeredslopegrading)' '(layeredslopesdynamicimmersivevehicles)'; do
+          for modid in '(layeredslopegrading)' '(layeredslopesdynamicimmersivevehicles)'; do
             if grep -qF "$modid" boot.log; then
               echo "::error::found '$modid' in the Mod List, but its jar was deliberately never placed in mods/ -- something is wrong with this job's isolation"
               exit 1
@@ -208,7 +209,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: brooswit-minecraft/dynamic-immersive-vehicles
-          ref: ${{ github.event_name == 'workflow_dispatch' && inputs.divRef || '958e64551991b7d5c44520bf60d18034ebfa0df6' }}
+          ref: ${{ github.event_name == 'workflow_dispatch' && inputs.divRef || '0181bebf698709d52947224402dc48694921b362' }}
           path: div
 
       - name: Record the actual DIV commit checked out
@@ -313,7 +314,7 @@ jobs:
             echo "::error::expected a real 'Done (' startup line -- the server did not boot successfully"
             exit 1
           fi
-          for modid in '(layeredslopes)' '(layeredslopegrading)' '(layeredslopesdynamicimmersivevehicles)' '(dynamicimmersivevehicles)' '(mts)' '(sable)' '(sablecompanion)'; do
+          for modid in '(layeredslopes)' '(layeredslopegrading)' '(layeredslopesdynamicimmersivevehicles)' '(dynamicimmersivevehicles)' '(mts)' '(sable)' '(sablecompanion)' '(smoothslopes)' '(layeredblockslopes)'; do
             if ! grep -qF "$modid" boot.log; then
               echo "::error::expected '$modid' in the real Mod List, not found"
               exit 1
@@ -365,6 +366,8 @@ jobs:
             echo "layeredslopes_sha512=$(grep '^layeredslopes_sha512=' compat/gradle.properties | cut -d= -f2)"
             echo "layeredslopegrading_version=$(grep '^layeredslopegrading_version=' compat/gradle.properties | cut -d= -f2)"
             echo "layeredslopegrading_sha512=$(grep '^layeredslopegrading_sha512=' compat/gradle.properties | cut -d= -f2)"
+            echo "layeredblockgeneration_version=$(grep '^layeredblockgeneration_version=' compat/gradle.properties | cut -d= -f2)"
+            echo "layeredblockslopes_version=$(grep '^layeredblockslopes_version=' compat/gradle.properties | cut -d= -f2)"
             echo "# Deterministic filename:sha256 mapping for every jar actually placed in server/mods/ and booted above"
             for jar in server/mods/*.jar; do
               echo "mods_jar $(basename "$jar"):$(sha256sum "$jar" | cut -d' ' -f1)"

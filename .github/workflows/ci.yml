@@ -388,7 +388,7 @@ jobs:
             echo "::error::found a real mod-loading failure marker"
             exit 1
           fi
-          for modid in '(layeredslopes)' '(layeredslopegrading)' '(layeredslopesdynamicimmersivevehicles)' '(dynamicimmersivevehicles)'; do
+          for modid in '(layeredslopes)' '(layeredslopegrading)' '(layeredslopesdynamicimmersivevehicles)' '(dynamicimmersivevehicles)' '(smoothslopes)' '(layeredblockslopes)'; do
             if ! grep -qF "$modid" boot.log; then
               echo "::error::expected '$modid' in the real Mod List, not found"
               exit 1
